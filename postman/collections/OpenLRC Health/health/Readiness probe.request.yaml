@@ -1,0 +1,25 @@
+$kind: http-request
+description: Returns 200 when the process can accept traffic. Currently checks heap usage.
+url: "{{baseUrl}}/health"
+method: GET
+headers:
+  Accept: application/json
+examples: ./.resources/Readiness probe.resources/examples
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('returns 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('reports ok with heap indicator', function () {
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql('ok');
+        pm.expect(body.details).to.have.property('memory_heap');
+        pm.expect(body.details.memory_heap.status).to.eql('up');
+      });
+      pm.test('sets request id and nosniff', function () {
+        pm.expect(pm.response.headers.get('x-request-id')).to.be.a('string').and.not.empty;
+        pm.expect(pm.response.headers.get('x-content-type-options')).to.eql('nosniff');
+      });

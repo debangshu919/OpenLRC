@@ -1,0 +1,63 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/health/ready"
+  method: GET
+  headers:
+    Accept: application/json
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 503
+  statusText: Service Unavailable
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "shutting_down",
+        "info": {
+          "key_0": {
+            "status": "up",
+            "responseTime": 857.9864306375384
+          },
+          "key_1": {
+            "status": "up",
+            "responseTime": 1820.9435674361885
+          },
+          "key_2": {
+            "status": "up",
+            "responseTime": 3075.4347424954176
+          }
+        },
+        "error": {
+          "key_0": {
+            "status": "down",
+            "responseTime": 1794.1059195436537
+          },
+          "key_1": {
+            "status": "up",
+            "responseTime": 8854.499973822385
+          },
+          "key_2": {
+            "status": "up",
+            "responseTime": 719.173823017627
+          }
+        },
+        "details": {
+          "key_0": {
+            "status": "down",
+            "responseTime": 518.2392941787839
+          },
+          "key_1": {
+            "status": "up",
+            "responseTime": 69.8607973754406
+          },
+          "key_2": {
+            "status": "down",
+            "responseTime": 235.56958651170135
+          }
+        }
+      }
+order: 2000

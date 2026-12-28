@@ -1,0 +1,24 @@
+$kind: http-request
+description: Same readiness check as GET /health.
+url: "{{baseUrl}}/health/ready"
+method: GET
+headers:
+  Accept: application/json
+examples: ./.resources/Readiness probe alias.resources/examples
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('returns 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('reports ok with heap indicator', function () {
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql('ok');
+        pm.expect(body.details).to.have.property('memory_heap');
+      });
+      pm.test('sets request id and nosniff', function () {
+        pm.expect(pm.response.headers.get('x-request-id')).to.be.a('string').and.not.empty;
+        pm.expect(pm.response.headers.get('x-content-type-options')).to.eql('nosniff');
+      });

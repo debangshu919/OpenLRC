@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: OpenLRC API
+  version: 0.1.0
+  description: Production health probes for the OpenLRC service.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local development
+paths:
+  /health/live:
+    get:
+      operationId: getHealthLive
+      summary: Liveness probe
+      description: Returns 200 when the process is running. Does not check dependencies.
+      tags: [Health]
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+              example:
+                status: ok
+                info: {}
+                error: {}
+                details: {}
+        '503':
+          description: Process is shutting down or unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+  /health:
+    get:
+      operationId: getHealth
+      summary: Readiness probe
+      description: Returns 200 when the process can accept traffic. Currently checks heap usage.
+      tags: [Health]
+      responses:
+        '200':
+          description: Process is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+              example:
+                status: ok
+                info:
+                  memory_heap:
+                    status: up
+                error: {}
+                details:
+                  memory_heap:
+                    status: up
+        '503':
+          description: Process is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+  /health/ready:
+    get:
+      operationId: getHealthReady
+      summary: Readiness probe alias
+      description: Same readiness check as GET /health.
+      tags: [Health]
+      responses:
+        '200':
+          description: Process is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+        '503':
+          description: Process is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResult'
+components:
+  schemas:
+    HealthIndicatorResult:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [up, down]
+        responseTime:
+          type: number
+    HealthCheckResult:
+      type: object
+      required: [status, info, error, details]
+      properties:
+        status:
+          type: string
+          enum: [ok, error, shutting_down]
+        info:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/HealthIndicatorResult'
+        error:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/HealthIndicatorResult'
+        details:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/HealthIndicatorResult'

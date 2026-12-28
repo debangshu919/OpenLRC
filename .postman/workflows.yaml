@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/openlrc.openapi.yaml
+      collection: ../postman/collections/OpenLRC Health
