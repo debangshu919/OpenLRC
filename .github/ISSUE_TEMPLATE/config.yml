@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/debangshu919/OpenLRC/security/advisories/new
+    about: Report a security issue privately. Do not open a public GitHub issue.
+  - name: Support
+    url: https://github.com/debangshu919/OpenLRC/blob/main/SUPPORT.md
+    about: How to get help with OpenLRC

@@ -1,0 +1,40 @@
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require Signed-off-by on every commit
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          missing=0
+
+          while IFS= read -r commit; do
+            if ! git log -1 --format=%B "$commit" | grep -qE '^Signed-off-by: .+ <.+>$'; then
+              echo "Missing Signed-off-by on $commit"
+              git log -1 --format='  %s' "$commit"
+              missing=1
+            fi
+          done < <(git rev-list "$base..$head")
+
+          if [ "$missing" -ne 0 ]; then
+            echo
+            echo "Every commit must include a DCO sign-off."
+            echo "Fix a single commit with: git commit --amend -s --no-edit"
+            echo "Fix several commits with: git rebase --signoff ${{ github.event.pull_request.base.ref }}"
+            exit 1
+          fi

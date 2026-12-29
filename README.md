@@ -17,3 +17,26 @@ OpenLRC is a free and open-source lyrics aggregator. It combines multiple public
 - Provides a clean, reliable way to fetch lyrics for any song
 
 OpenLRC aims to be a simple, community-driven alternative to fragmented lyrics services.
+
+## Development
+
+```bash
+pnpm install
+cp .env.example .env
+pnpm start:dev
+```
+
+Health probes: `GET /health/live`, `GET /health`, and `GET /health/ready`.
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [Support](SUPPORT.md)
+- [Changelog](CHANGELOG.md)
+- [Notice](NOTICE)
+
+## License
+
+OpenLRC is released under the [MIT License](LICENSE).
