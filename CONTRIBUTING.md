@@ -49,10 +49,30 @@ pnpm build
 
 Keep changes focused. Add or update tests when behavior changes. Match the existing TypeScript, ESLint, and Prettier style.
 
+`pnpm install` also sets up Husky. Each commit message is checked with commitlint.
+
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```text
+<type>(optional scope): <subject>
+```
+
+Allowed types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+
+Examples:
+
+```text
+feat: add lyrics search endpoint
+fix(health): return 503 when a dependency is down
+docs: document conventional commits
+```
+
 ## Pull requests
 
 1. Fork the repository and create a branch from `main`.
-2. Make the change and keep commits readable.
+2. Make the change and use Conventional Commits.
 3. Sign off every commit (see below).
 4. Open a pull request against `main` and fill in the template.
 5. Link related issues.
