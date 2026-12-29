@@ -1,3 +1,4 @@
+import './instrumentation';
 import { Logger, LogLevel, RequestMethod } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -9,6 +10,8 @@ import { randomUUID } from 'node:crypto';
 import { AppModule } from './app.module';
 import { appConfig } from './config/configuration';
 import { loadEnv } from './config/load-env';
+import { shutdownTelemetry } from './instrumentation';
+import { OpenTelemetryLogger } from './telemetry/logger';
 
 const LOG_LEVELS: LogLevel[] = [
   'fatal',
@@ -27,6 +30,10 @@ function resolveLoggerLevels(level: LogLevel): LogLevel[] {
 export async function createApp(): Promise<NestFastifyApplication> {
   const env = loadEnv();
 
+  const logger = new OpenTelemetryLogger(env.APP_NAME, {
+    logLevels: resolveLoggerLevels(env.LOG_LEVEL),
+  });
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({
@@ -44,7 +51,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
     }),
     {
       bufferLogs: true,
-      logger: resolveLoggerLevels(env.LOG_LEVEL),
+      logger,
     },
   );
 
@@ -74,6 +81,9 @@ export async function createApp(): Promise<NestFastifyApplication> {
   const fastify = app.getHttpAdapter().getInstance();
   fastify.addHook('onSend', async (request, reply) => {
     reply.header('x-request-id', request.id);
+  });
+  fastify.addHook('onClose', async () => {
+    await shutdownTelemetry();
   });
 
   return app;

@@ -28,6 +28,27 @@ pnpm start:dev
 
 Health probes: `GET /health/live`, `GET /health`, and `GET /health/ready`.
 
+## Observability
+
+OpenLRC exports traces, metrics, and logs with OpenTelemetry. Copy `.env.example` to `.env` for local defaults: traces print to the console, and health probes are omitted from traces.
+
+To inspect traces in Jaeger:
+
+```bash
+docker run --rm -p 16686:16686 -p 4318:4318 jaegertracing/jaeger
+```
+
+Then set:
+
+```bash
+OTEL_TRACES_EXPORTER=otlp
+OTEL_METRICS_EXPORTER=otlp
+OTEL_LOGS_EXPORTER=otlp
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+```
+
+Open `http://localhost:16686` and select the `OpenLRC` service. In production, keep the OTLP exporters and point `OTEL_EXPORTER_OTLP_ENDPOINT` at your collector. Set `OTEL_SDK_DISABLED=true` to turn the SDK off.
+
 ## Community
 
 - [Contributing](CONTRIBUTING.md)

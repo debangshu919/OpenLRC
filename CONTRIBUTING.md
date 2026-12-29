@@ -34,6 +34,8 @@ The API listens on `http://localhost:3000` by default. Health probes:
 - `GET /health`
 - `GET /health/ready`
 
+OpenTelemetry is enabled by default. Local `.env` values print traces to the console. See the README for Jaeger and collector settings.
+
 ## Checks
 
 Run these before opening a pull request:
